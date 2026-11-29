@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<h1>Loans</h1>
+<%- include('_tabs') %>
+<div class="filters">
+  <% ['active','overdue','returned','all'].forEach(function(s){ %>
+    <a class="btn btn-sm <%= status === s ? 'btn-primary' : 'btn-ghost' %>" href="/admin/loans?status=<%= s %>"><%= s.charAt(0).toUpperCase() + s.slice(1) %></a>
+  <% }) %>
+</div>
+<% if (!loans.length) { %><div class="card empty"><p>No loans in this view.</p></div><% } else { %>
+<table class="table">
+  <thead><tr><th>Member</th><th>Book</th><th>Borrowed</th><th>Due</th><th>Status</th><th>Fine</th><th></th></tr></thead>
+  <tbody>
+  <% loans.forEach(function(l){ %>
+    <tr class="<%= l.overdue ? 'row-overdue' : '' %>">
+      <td><%= l.user_name %><div class="muted small"><%= l.user_email %></div></td>
+      <td><a href="/books/<%= l.book_id %>"><%= l.book_title %></a></td>
+      <td><%= fmtDate(l.borrowed_at) %></td>
+      <td><%= fmtDate(l.due_at) %></td>
+      <td><% if (l.returned_at) { %><span class="badge">Returned</span><% } else if (l.overdue) { %><span class="badge badge-danger">Overdue</span><% } else { %><span class="badge badge-ok">On loan</span><% } %></td>
+      <td>$<%= Number(l.fine).toFixed(2) %></td>
+      <td><% if (!l.returned_at) { %><form method="post" action="/loans/<%= l.id %>/return" class="inline"><input type="hidden" name="redirect" value="admin"><button class="btn btn-sm btn-ghost">Mark returned</button></form><% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

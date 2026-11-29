@@ -1,0 +1,24 @@
+# Non-secret configuration shared by the services (12-factor: config in the environment)
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: libratrack-config, namespace: libratrack }
+data:
+  AUTH_SERVICE_URL: http://auth-service:4001
+  CATALOG_SERVICE_URL: http://catalog-service:4002
+  LOAN_SERVICE_URL: http://loan-service:4003
+  NODE_ENV: production
+---
+# Secrets. For a real deployment create them from the command line instead of committing values:
+#   kubectl -n libratrack create secret generic libratrack-secrets \
+#     --from-literal=JWT_SECRET=$(openssl rand -hex 32) --from-literal=INTERNAL_TOKEN=$(openssl rand -hex 32) \
+#     --from-literal=AUTH_DB_PASSWORD=... --from-literal=CATALOG_DB_PASSWORD=... --from-literal=LOAN_DB_PASSWORD=...
+apiVersion: v1
+kind: Secret
+metadata: { name: libratrack-secrets, namespace: libratrack }
+type: Opaque
+stringData:
+  JWT_SECRET: change-me-to-a-long-random-string
+  INTERNAL_TOKEN: change-me-internal-service-token
+  AUTH_DB_PASSWORD: auth_pass_change_me
+  CATALOG_DB_PASSWORD: catalog_pass_change_me
+  LOAN_DB_PASSWORD: loan_pass_change_me

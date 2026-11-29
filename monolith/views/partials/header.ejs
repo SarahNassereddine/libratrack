@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · LibraTrack</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/"><span class="logo">📚</span> LibraTrack</a>
+    <nav class="nav" id="nav">
+      <a href="/books" class="<%= path.startsWith('/books') ? 'active' : '' %>">Catalog</a>
+      <% if (user) { %>
+        <a href="/loans" class="<%= path.startsWith('/loans') ? 'active' : '' %>">My loans</a>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin" class="<%= path.startsWith('/admin') ? 'active' : '' %>">Admin</a>
+        <% } %>
+      <% } %>
+    </nav>
+    <div class="account">
+      <% if (user) { %>
+        <span class="who"><%= user.name %> <span class="badge badge-<%= user.role %>"><%= user.role %></span></span>
+        <form method="post" action="/logout" class="inline"><button class="btn btn-ghost btn-sm" data-testid="logout">Log out</button></form>
+      <% } else { %>
+        <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+        <a class="btn btn-primary btn-sm" href="/register">Sign up</a>
+      <% } %>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+  </div>
+</header>
+<main class="wrap">
+<% if (typeof msg !== 'undefined' && msg) { %><div class="flash flash-ok" role="status"><%= msg %><button class="flash-close" aria-label="Dismiss">×</button></div><% } %>
+<% if (typeof err !== 'undefined' && err) { %><div class="flash flash-err" role="alert"><%= err %><button class="flash-close" aria-label="Dismiss">×</button></div><% } %>

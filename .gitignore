@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets
+.env
+*.env
+!.env.example
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*

@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: auth-service, namespace: libratrack, labels: { app: auth-service } }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }   # zero-downtime updates
+  selector: { matchLabels: { app: auth-service } }
+  template:
+    metadata: { labels: { app: auth-service, app.kubernetes.io/part-of: libratrack } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: auth-service
+          image: docker.io/REGISTRY_USER/auth-service:1.0.0     # replaced by kustomize (see kustomization.yaml)
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 4001 }]
+          envFrom: [{ configMapRef: { name: libratrack-config } }]
+          env:
+            - { name: PORT, value: "4001" }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: libratrack-secrets, key: JWT_SECRET } }
+            - name: INTERNAL_TOKEN
+              valueFrom: { secretKeyRef: { name: libratrack-secrets, key: INTERNAL_TOKEN } }
+            - { name: DB_HOST, value: auth-db }
+            - { name: DB_NAME, value: auth_db }
+            - { name: DB_USER, value: auth_user }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: libratrack-secrets, key: AUTH_DB_PASSWORD } }
+          readinessProbe:   # receive traffic only when the database is reachable
+            httpGet: { path: /ready, port: 4001 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:    # restart the container if the process hangs
+            httpGet: { path: /health, port: 4001 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: auth-service, namespace: libratrack, labels: { app: auth-service } }
+spec:
+  selector: { app: auth-service }
+  ports: [{ name: http, port: 4001, targetPort: 4001 }]

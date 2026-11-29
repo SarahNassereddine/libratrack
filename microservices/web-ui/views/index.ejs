@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div>
+    <h1>Your university library, online.</h1>
+    <p class="lead">Search <strong><%= counts.titles %></strong> titles, borrow books, track due dates and fines, and share reviews with other students.</p>
+    <form class="hero-search" action="/books" method="get">
+      <input type="search" name="q" placeholder="Search by title, author or ISBN" aria-label="Search">
+      <button class="btn btn-primary">Search</button>
+    </form>
+    <p class="muted"><%= counts.available %> copies available to borrow right now.</p>
+  </div>
+</section>
+<h2>Recently added</h2>
+<div class="grid">
+  <% latest.forEach(function(b){ %>
+    <a class="card book-card" href="/books/<%= b.id %>">
+      <div class="cover" data-title="<%= b.title %>"><%= b.title.charAt(0) %></div>
+      <h3><%= b.title %></h3>
+      <p class="muted"><%= b.author %></p>
+      <span class="pill"><%= b.category %></span>
+    </a>
+  <% }) %>
+</div>
+<section class="features">
+  <div class="card"><h3>🔎 Search & filter</h3><p>Find books by title, author, ISBN or category.</p></div>
+  <div class="card"><h3>📖 Borrow & return</h3><p>Up to 3 books for 14 days. Late returns cost $0.50 per day.</p></div>
+  <div class="card"><h3>⭐ Reviews</h3><p>Rate the books you have read to help other students.</p></div>
+</section>
+<%- include('partials/footer') %>

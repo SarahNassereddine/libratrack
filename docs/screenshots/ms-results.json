@@ -1,0 +1,128 @@
+{
+  "base": "http://localhost:3000",
+  "date": "2026-11-25T18:48:52.007Z",
+  "passed": 30,
+  "total": 30,
+  "results": [
+    {
+      "name": "Home page loads with hero, search box and recent books",
+      "ok": true
+    },
+    {
+      "name": "Hero search submits to the catalog and filters results",
+      "ok": true
+    },
+    {
+      "name": "Category dropdown auto-submits and filters",
+      "ok": true
+    },
+    {
+      "name": "Pagination shows page 2 of the catalog",
+      "ok": true
+    },
+    {
+      "name": "Book detail page shows info, rating and existing review",
+      "ok": true
+    },
+    {
+      "name": "Protected page redirects a guest to login",
+      "ok": true
+    },
+    {
+      "name": "Register form: client-side validation blocks bad input",
+      "ok": true
+    },
+    {
+      "name": "Register a new member account",
+      "ok": true
+    },
+    {
+      "name": "Duplicate e-mail registration is rejected by the server",
+      "ok": true
+    },
+    {
+      "name": "Login with a wrong password shows an error",
+      "ok": true
+    },
+    {
+      "name": "Login with correct credentials",
+      "ok": true
+    },
+    {
+      "name": "Borrow a book: availability decreases and loan is listed",
+      "ok": true
+    },
+    {
+      "name": "Borrow limit: a 4th simultaneous loan is refused",
+      "ok": true
+    },
+    {
+      "name": "Write a review for a borrowed book (star rating widget)",
+      "ok": true
+    },
+    {
+      "name": "My loans page shows counters and return button works",
+      "ok": true
+    },
+    {
+      "name": "Members cannot open the admin area (403)",
+      "ok": true
+    },
+    {
+      "name": "Responsive mobile menu toggles",
+      "ok": true
+    },
+    {
+      "name": "Dismiss button closes a flash message",
+      "ok": true
+    },
+    {
+      "name": "Admin login and dashboard statistics",
+      "ok": true
+    },
+    {
+      "name": "Admin loans view: filters active / overdue / returned / all",
+      "ok": true
+    },
+    {
+      "name": "Admin marks an overdue loan as returned (fine computed)",
+      "ok": true
+    },
+    {
+      "name": "Admin users page: change a role with the dropdown",
+      "ok": true
+    },
+    {
+      "name": "Add book: validation errors, then successful creation",
+      "ok": true
+    },
+    {
+      "name": "Duplicate ISBN is rejected by the server",
+      "ok": true
+    },
+    {
+      "name": "Edit book",
+      "ok": true
+    },
+    {
+      "name": "Delete book (with confirmation dialog)",
+      "ok": true
+    },
+    {
+      "name": "Book with copies on loan cannot be deleted",
+      "ok": true
+    },
+    {
+      "name": "Unknown URL shows the 404 page",
+      "ok": true
+    },
+    {
+      "name": "Logout",
+      "ok": true
+    },
+    {
+      "name": "No JavaScript errors on any page",
+      "ok": true
+    }
+  ]
+}

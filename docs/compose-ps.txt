@@ -1,0 +1,8 @@
+SERVICE           IMAGE                                                     STATUS                    PORTS
+auth-db           local/postgres:16                                         Up 17 seconds (healthy)   5432/tcp
+auth-service      docker.io/your-dockerhub-username/auth-service:1.0.0      Up 11 seconds (healthy)   4001/tcp
+catalog-db        local/postgres:16                                         Up 17 seconds (healthy)   5432/tcp
+catalog-service   docker.io/your-dockerhub-username/catalog-service:1.0.0   Up 11 seconds (healthy)   4002/tcp
+loan-db           local/postgres:16                                         Up 16 seconds (healthy)   5432/tcp
+loan-service      docker.io/your-dockerhub-username/loan-service:1.0.0      Up 11 seconds (healthy)   4003/tcp
+web-ui            docker.io/your-dockerhub-username/web-ui:1.0.0            Up 5 seconds (healthy)    0.0.0.0:3000->3000/tcp

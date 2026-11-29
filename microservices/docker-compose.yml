@@ -1,0 +1,121 @@
+# LibraTrack - cloud-native microservices stack
+#   docker compose up -d --build      build images and start everything
+#   docker compose ps                 status + health of each container
+#   docker compose push               publish the 4 images to the registry
+# Open http://localhost:3000
+name: libratrack
+
+x-node-service: &node-service
+  restart: unless-stopped
+  networks: [backend]
+  environment: &common-env
+    JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    INTERNAL_TOKEN: ${INTERNAL_TOKEN:?set INTERNAL_TOKEN in .env}
+
+x-postgres: &postgres
+  image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+  restart: unless-stopped
+  networks: [backend]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} -h localhost"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+services:
+  # ---------------- databases: one private database per service ----------------
+  auth-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?set AUTH_DB_PASSWORD in .env}
+    volumes: [auth-data:/var/lib/postgresql/data]
+
+  catalog-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: catalog_db
+      POSTGRES_USER: catalog_user
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD:?set CATALOG_DB_PASSWORD in .env}
+    volumes: [catalog-data:/var/lib/postgresql/data]
+
+  loan-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: loan_db
+      POSTGRES_USER: loan_user
+      POSTGRES_PASSWORD: ${LOAN_DB_PASSWORD:?set LOAN_DB_PASSWORD in .env}
+    volumes: [loan-data:/var/lib/postgresql/data]
+
+  # ---------------- microservices ----------------
+  auth-service:
+    <<: *node-service
+    image: ${REGISTRY:-docker.io}/${REGISTRY_USER:-libratrack}/auth-service:${TAG:-1.0.0}
+    build: { context: ./auth-service, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-alpine}" } }
+    environment:
+      <<: *common-env
+      PORT: 4001
+      DB_HOST: auth-db
+      DB_NAME: auth_db
+      DB_USER: auth_user
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+    depends_on:
+      auth-db: { condition: service_healthy }
+
+  catalog-service:
+    <<: *node-service
+    image: ${REGISTRY:-docker.io}/${REGISTRY_USER:-libratrack}/catalog-service:${TAG:-1.0.0}
+    build: { context: ./catalog-service, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-alpine}" } }
+    environment:
+      <<: *common-env
+      PORT: 4002
+      DB_HOST: catalog-db
+      DB_NAME: catalog_db
+      DB_USER: catalog_user
+      DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      LOAN_SERVICE_URL: http://loan-service:4003
+    depends_on:
+      catalog-db: { condition: service_healthy }
+
+  loan-service:
+    <<: *node-service
+    image: ${REGISTRY:-docker.io}/${REGISTRY_USER:-libratrack}/loan-service:${TAG:-1.0.0}
+    build: { context: ./loan-service, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-alpine}" } }
+    environment:
+      <<: *common-env
+      PORT: 4003
+      DB_HOST: loan-db
+      DB_NAME: loan_db
+      DB_USER: loan_user
+      DB_PASSWORD: ${LOAN_DB_PASSWORD}
+      CATALOG_SERVICE_URL: http://catalog-service:4002
+    depends_on:
+      loan-db: { condition: service_healthy }
+
+  # ---------------- frontend / API gateway: the only public entry point ----------------
+  web-ui:
+    <<: *node-service
+    image: ${REGISTRY:-docker.io}/${REGISTRY_USER:-libratrack}/web-ui:${TAG:-1.0.0}
+    build: { context: ./web-ui, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-alpine}" } }
+    networks: [frontend, backend]
+    ports: ["${WEB_PORT:-3000}:3000"]
+    environment:
+      <<: *common-env
+      PORT: 3000
+      AUTH_SERVICE_URL: http://auth-service:4001
+      CATALOG_SERVICE_URL: http://catalog-service:4002
+      LOAN_SERVICE_URL: http://loan-service:4003
+    depends_on:
+      auth-service: { condition: service_healthy }
+      catalog-service: { condition: service_healthy }
+      loan-service: { condition: service_healthy }
+
+networks:
+  frontend: {}
+  backend: { internal: true }   # databases and services are not reachable from outside
+
+volumes:
+  auth-data: {}
+  catalog-data: {}
+  loan-data: {}

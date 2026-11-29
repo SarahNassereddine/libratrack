@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<h1>Users</h1>
+<%- include('_tabs') %>
+<table class="table">
+  <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Active loans</th><th>Role</th></tr></thead>
+  <tbody>
+  <% users.forEach(function(u){ %>
+    <tr>
+      <td><%= u.full_name %></td>
+      <td><%= u.email %></td>
+      <td><%= fmtDate(u.created_at) %></td>
+      <td><%= u.active_loans %></td>
+      <td>
+        <% if (u.id === user.id) { %><span class="badge badge-admin">admin (you)</span><% } else { %>
+        <form method="post" action="/admin/users/<%= u.id %>/role" class="inline">
+          <select name="role" data-autosubmit aria-label="Role for <%= u.full_name %>">
+            <option value="member" <%= u.role === 'member' ? 'selected' : '' %>>member</option>
+            <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+          </select>
+        </form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<p><a href="/books">← Back to catalog</a></p>
+<div class="detail">
+  <div class="cover cover-lg" data-title="<%= book.title %>"><%= book.title.charAt(0) %></div>
+  <div class="detail-body">
+    <h1><%= book.title %></h1>
+    <p class="lead">by <%= book.author %></p>
+    <p><span class="pill"><%= book.category %></span> <span class="muted">· <%= book.published_year || 'n/a' %> · ISBN <%= book.isbn %></span></p>
+    <p class="stars-lg"><%= reviews.length ? stars(avg) : '' %> <span class="muted"><%= reviews.length ? avg.toFixed(1) + ' (' + reviews.length + ' review' + (reviews.length > 1 ? 's' : '') + ')' : 'No reviews yet' %></span></p>
+    <p><%= book.description %></p>
+    <p class="avail <%= book.available_copies ? 'yes' : 'no' %>" id="availability"><%= book.available_copies %> of <%= book.total_copies %> copies available</p>
+    <div class="actions">
+      <% if (!user) { %>
+        <a class="btn btn-primary" href="/login?next=/books/<%= book.id %>">Log in to borrow</a>
+      <% } else if (myLoan) { %>
+        <span class="muted">You borrowed this book · due <%= fmtDate(myLoan.due_at) %></span>
+        <form method="post" action="/loans/<%= myLoan.id %>/return" class="inline"><button class="btn btn-ghost">Return it</button></form>
+      <% } else if (book.available_copies > 0) { %>
+        <form method="post" action="/loans/borrow/<%= book.id %>" class="inline"><button class="btn btn-primary" id="borrow-btn">Borrow this book</button></form>
+      <% } else { %>
+        <button class="btn" disabled>Not available</button>
+      <% } %>
+      <% if (user && user.role === 'admin') { %>
+        <a class="btn btn-ghost" href="/books/<%= book.id %>/edit">Edit</a>
+        <form method="post" action="/books/<%= book.id %>/delete" class="inline" data-confirm="Delete this book permanently?"><button class="btn btn-danger">Delete</button></form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<section class="reviews">
+  <h2>Reviews</h2>
+  <% if (user && hasBorrowed) { %>
+    <form method="post" action="/books/<%= book.id %>/reviews" class="card form review-form">
+      <strong><%= myReview ? 'Update your review' : 'Write a review' %></strong>
+      <div class="rating-input" role="radiogroup" aria-label="Rating">
+        <% for (var s = 5; s >= 1; s--) { %>
+          <input type="radio" id="star<%= s %>" name="rating" value="<%= s %>" <%= myReview && myReview.rating === s ? 'checked' : '' %>><label for="star<%= s %>" title="<%= s %> stars">★</label>
+        <% } %>
+      </div>
+      <textarea name="comment" rows="3" maxlength="1000" placeholder="What did you think?"><%= myReview ? myReview.comment : '' %></textarea>
+      <button class="btn btn-primary">Submit review</button>
+    </form>
+  <% } else if (user) { %>
+    <p class="muted">Borrow this book to leave a review.</p>
+  <% } %>
+  <% if (!reviews.length) { %><p class="muted">Be the first to review this book.</p><% } %>
+  <% reviews.forEach(function(r){ %>
+    <div class="review card">
+      <div><span class="stars"><%= stars(r.rating) %></span> <strong><%= r.user_name %></strong> <span class="muted small"><%= fmtDate(r.created_at) %></span></div>
+      <% if (r.comment) { %><p><%= r.comment %></p><% } %>
+    </div>
+  <% }) %>
+</section>
+<%- include('../partials/footer') %>

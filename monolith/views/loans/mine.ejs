@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<div class="page-head"><h1>My loans</h1></div>
+<div class="stats">
+  <div class="stat card"><span class="stat-n"><%= active.length %> / <%= max %></span><span>Active loans</span></div>
+  <div class="stat card"><span class="stat-n"><%= active.filter(function(l){return l.overdue}).length %></span><span>Overdue</span></div>
+  <div class="stat card"><span class="stat-n">$<%= totalFines.toFixed(2) %></span><span>Total fines</span></div>
+</div>
+<% if (!loans.length) { %>
+  <div class="card empty"><p>You have not borrowed any books yet.</p><a class="btn btn-primary" href="/books">Browse the catalog</a></div>
+<% } else { %>
+<table class="table" id="loans-table">
+  <thead><tr><th>Book</th><th>Borrowed</th><th>Due</th><th>Status</th><th>Fine</th><th></th></tr></thead>
+  <tbody>
+  <% loans.forEach(function(l){ %>
+    <tr class="<%= l.overdue ? 'row-overdue' : '' %>">
+      <td><a href="/books/<%= l.book_id %>"><%= l.book_title %></a></td>
+      <td><%= fmtDate(l.borrowed_at) %></td>
+      <td><%= fmtDate(l.due_at) %></td>
+      <td><% if (l.returned_at) { %><span class="badge">Returned <%= fmtDate(l.returned_at) %></span><% } else if (l.overdue) { %><span class="badge badge-danger">Overdue</span><% } else { %><span class="badge badge-ok">On loan</span><% } %></td>
+      <td>$<%= Number(l.fine).toFixed(2) %></td>
+      <td><% if (!l.returned_at) { %><form method="post" action="/loans/<%= l.id %>/return" class="inline"><button class="btn btn-sm btn-primary">Return</button></form><% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/footer') %>

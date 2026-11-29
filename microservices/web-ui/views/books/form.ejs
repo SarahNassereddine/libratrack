@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="card form-card">
+  <h1><%= title %></h1>
+  <% if (errors.length) { %><div class="flash flash-err"><ul><% errors.forEach(function(e){ %><li><%= e %></li><% }) %></ul></div><% } %>
+  <form method="post" action="<%= action %>" class="form grid-form" novalidate data-validate>
+    <label>ISBN <input name="isbn" required pattern="[0-9Xx\-]{10,17}" value="<%= book.isbn || '' %>"></label>
+    <label>Category
+      <input name="category" required list="cats" value="<%= book.category || '' %>">
+      <datalist id="cats"><option>Computer Science</option><option>Software Engineering</option><option>Software Architecture</option><option>Cloud Computing</option><option>Databases</option><option>Programming</option><option>Security</option></datalist>
+    </label>
+    <label class="span2">Title <input name="title" required minlength="2" value="<%= book.title || '' %>"></label>
+    <label>Author <input name="author" required minlength="2" value="<%= book.author || '' %>"></label>
+    <label>Published year <input type="number" name="published_year" min="1400" max="2100" value="<%= book.published_year || '' %>"></label>
+    <label>Total copies <input type="number" name="total_copies" required min="1" max="100" value="<%= book.total_copies || 1 %>"></label>
+    <label class="span2">Description <textarea name="description" rows="4"><%= book.description || '' %></textarea></label>
+    <div class="span2 actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-ghost" href="<%= book.id ? '/books/' + book.id : '/books' %>">Cancel</a>
+    </div>
+  </form>
+</div>
+<%- include('../partials/footer') %>

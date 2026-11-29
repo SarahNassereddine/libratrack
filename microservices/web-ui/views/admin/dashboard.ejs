@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<h1>Admin dashboard</h1>
+<%- include('_tabs') %>
+<div class="stats">
+  <div class="stat card"><span class="stat-n"><%= stats.titles %></span><span>Titles</span></div>
+  <div class="stat card"><span class="stat-n"><%= stats.available %> / <%= stats.copies %></span><span>Copies available</span></div>
+  <div class="stat card"><span class="stat-n"><%= stats.active_loans %></span><span>Active loans</span></div>
+  <div class="stat card"><span class="stat-n <%= stats.overdue ? 'text-danger' : '' %>"><%= stats.overdue %></span><span>Overdue</span></div>
+  <div class="stat card"><span class="stat-n"><%= stats.members %></span><span>Members</span></div>
+  <div class="stat card"><span class="stat-n">$<%= stats.fines_collected.toFixed(2) %></span><span>Fines collected</span></div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <h2>Most borrowed</h2>
+    <% if (!popular.length) { %><p class="muted">No loans yet.</p><% } %>
+    <ol><% popular.forEach(function(p){ %><li><a href="/books/<%= p.id %>"><%= p.title %></a> <span class="muted">· <%= p.times_borrowed %>×</span></li><% }) %></ol>
+  </div>
+  <div class="card">
+    <h2>Collection by category</h2>
+    <% var maxT = Math.max.apply(null, byCategory.map(function(c){return c.titles}).concat([1])); %>
+    <% byCategory.forEach(function(c){ %>
+      <div class="bar-row"><span><%= c.category %></span><div class="bar"><div style="width:<%= (c.titles / maxT * 100).toFixed(0) %>%"></div></div><span class="muted"><%= c.titles %></span></div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

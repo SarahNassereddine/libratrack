@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<div class="auth-box card">
+  <h1>Create account</h1>
+  <form method="post" action="/register" class="form" novalidate data-validate>
+    <label>Full name <input type="text" name="full_name" required minlength="3" value="<%= form.full_name || '' %>"></label>
+    <label>University email <input type="email" name="email" required value="<%= form.email || '' %>"></label>
+    <label>Password <input type="password" name="password" required minlength="6" id="pw"></label>
+    <label>Confirm password <input type="password" name="confirm" required minlength="6" data-match="pw"></label>
+    <button class="btn btn-primary btn-block" type="submit">Sign up</button>
+  </form>
+  <p class="muted">Already registered? <a href="/login">Log in</a></p>
+</div>
+<%- include('partials/footer') %>

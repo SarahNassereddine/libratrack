@@ -1,0 +1,14 @@
+{
+  "name": "libratrack-catalog-service",
+  "version": "1.0.0",
+  "description": "LibraTrack catalog-service - Books catalog and reviews",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.1"
+  }
+}

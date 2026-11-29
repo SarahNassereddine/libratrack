@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#fff;color:#1d2433}
+.d{padding:28px 32px;width:1100px;box-sizing:border-box}
+h2{margin:0 0 18px;font-size:22px}
+.box{border:2px solid #1f5f8b;border-radius:10px;padding:10px 14px;background:#f2f7fb;text-align:center}
+.db{border:2px solid #8b4a1f;background:#fbf3ec;border-radius:50% / 14px;padding:16px 12px;text-align:center}
+.muted{color:#6b7385;font-size:13px}
+.row{display:flex;gap:18px;justify-content:center;align-items:stretch}
+.arrow{text-align:center;font-size:14px;color:#6b7385;line-height:1.3;margin:6px 0 16px}
+.lbl{font-size:12px;color:#6b7385}
+#tools>.box{flex:1}
+.zone{border:2px dashed #b9c3cf;border-radius:14px;padding:14px;position:relative}
+.zone>.tag{position:absolute;top:-11px;left:16px;background:#fff;padding:0 6px;font-size:12px;color:#6b7385;font-weight:600}
+</style></head><body>
+<div class="d" id="mono">
+<h2>Monolithic architecture (before)</h2>
+<div class="row"><div class="box" style="width:240px">🌐 Web browser</div></div>
+<div class="arrow">↓ HTTP :3000</div>
+<div class="zone"><span class="tag">ONE Node.js process · one deployable unit</span>
+ <div class="box" style="background:#fff"><strong>LibraTrack monolith</strong> (Express + EJS)
+  <div class="row" style="margin-top:10px">
+   <div class="box">Accounts module<div class="muted">register · login · roles</div></div>
+   <div class="box">Catalog module<div class="muted">search · CRUD · reviews</div></div>
+   <div class="box">Circulation module<div class="muted">borrow · return · fines</div></div>
+   <div class="box">Admin module<div class="muted">dashboard · users · loans</div></div>
+  </div></div>
+</div>
+<div class="arrow">↓ SQL with JOINs across all tables, single transactions</div>
+<div class="row"><div class="db" style="width:520px"><strong>PostgreSQL · libratrack</strong><div class="muted">users · books · loans · reviews (foreign keys between all tables)</div></div></div>
+</div>
+
+<div class="d" id="ms">
+<h2>Cloud-native microservices architecture (after)</h2>
+<div class="row"><div class="box" style="width:240px">🌐 Web browser</div></div>
+<div class="arrow">↓ HTTP :3000 (the only published port / Ingress)</div>
+<div class="zone"><span class="tag">frontend network</span>
+ <div class="row"><div class="box" style="width:560px"><strong>web-ui</strong> · frontend + API gateway (BFF)<div class="muted">renders pages · keeps JWT cookie · composes data from services · no database</div></div></div>
+</div>
+<div class="arrow">↓ REST/JSON + JWT (Authorization: Bearer)</div>
+<div class="zone"><span class="tag">backend network (internal, not reachable from outside)</span>
+ <div class="row">
+  <div style="flex:1"><div class="box"><strong>auth-service</strong> :4001<div class="muted">accounts · login · JWT · roles</div></div><div class="arrow">↓</div><div class="db"><strong>auth_db</strong><div class="muted">users</div></div></div>
+  <div style="flex:1"><div class="box"><strong>catalog-service</strong> :4002<div class="muted">books · search · reviews · stock</div></div><div class="arrow">↓</div><div class="db"><strong>catalog_db</strong><div class="muted">books · reviews</div></div></div>
+  <div style="flex:1"><div class="box"><strong>loan-service</strong> :4003<div class="muted">borrow · return · fines · stats</div></div><div class="arrow">↓</div><div class="db"><strong>loan_db</strong><div class="muted">loans</div></div></div>
+ </div>
+ <div class="row" style="margin-top:12px"><div class="lbl" style="text-align:center">loan-service ⇄ catalog-service: <b>reserve / release copy</b> (saga with compensation) &nbsp;·&nbsp; catalog-service → loan-service: <b>has-borrowed?</b> before a review &nbsp;·&nbsp; internal calls carry an X-Service-Token</div></div>
+</div>
+<div class="row" style="margin-top:16px;gap:10px" id="tools">
+ <div class="box" style="border-color:#2f7d4f;background:#eef7f1">🐳 Docker images<div class="muted">multi-stage · non-root · healthcheck</div></div>
+ <div class="box" style="border-color:#2f7d4f;background:#eef7f1">📦 Registry<div class="muted">Docker Hub / GHCR</div></div>
+ <div class="box" style="border-color:#2f7d4f;background:#eef7f1">🧩 docker compose<div class="muted">7 containers · volumes · health</div></div>
+ <div class="box" style="border-color:#2f7d4f;background:#eef7f1">☸ Kubernetes<div class="muted">Deployments · StatefulSets · HPA · Ingress</div></div>
+ <div class="box" style="border-color:#2f7d4f;background:#eef7f1">⚙ GitHub Actions<div class="muted">test → publish → deploy</div></div>
+</div>
+</div>
+</body></html>

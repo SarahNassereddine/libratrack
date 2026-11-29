@@ -1,0 +1,46 @@
+# PostgreSQL for catalog-service (database-per-service). Data kept on a PersistentVolume.
+apiVersion: v1
+kind: Service
+metadata: { name: catalog-db, namespace: libratrack, labels: { app: catalog-db } }
+spec:
+  clusterIP: None
+  selector: { app: catalog-db }
+  ports: [{ name: postgres, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: catalog-db, namespace: libratrack }
+spec:
+  serviceName: catalog-db
+  replicas: 1
+  selector: { matchLabels: { app: catalog-db } }
+  template:
+    metadata: { labels: { app: catalog-db, app.kubernetes.io/part-of: libratrack } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_DB, value: catalog_db }
+            - { name: POSTGRES_USER, value: catalog_user }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: libratrack-secrets, key: CATALOG_DB_PASSWORD } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          readinessProbe:
+            exec: { command: ["sh", "-c", "pg_isready -U catalog_user -d catalog_db -h localhost"] }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec: { command: ["sh", "-c", "pg_isready -U catalog_user -d catalog_db -h localhost"] }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }

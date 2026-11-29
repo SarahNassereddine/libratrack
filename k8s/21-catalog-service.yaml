@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: catalog-service, namespace: libratrack, labels: { app: catalog-service } }
+spec:
+  replicas: 2
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }   # zero-downtime updates
+  selector: { matchLabels: { app: catalog-service } }
+  template:
+    metadata: { labels: { app: catalog-service, app.kubernetes.io/part-of: libratrack } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: catalog-service
+          image: docker.io/REGISTRY_USER/catalog-service:1.0.0     # replaced by kustomize (see kustomization.yaml)
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 4002 }]
+          envFrom: [{ configMapRef: { name: libratrack-config } }]
+          env:
+            - { name: PORT, value: "4002" }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: libratrack-secrets, key: JWT_SECRET } }
+            - name: INTERNAL_TOKEN
+              valueFrom: { secretKeyRef: { name: libratrack-secrets, key: INTERNAL_TOKEN } }
+            - { name: DB_HOST, value: catalog-db }
+            - { name: DB_NAME, value: catalog_db }
+            - { name: DB_USER, value: catalog_user }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: libratrack-secrets, key: CATALOG_DB_PASSWORD } }
+          readinessProbe:   # receive traffic only when the database is reachable
+            httpGet: { path: /ready, port: 4002 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:    # restart the container if the process hangs
+            httpGet: { path: /health, port: 4002 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: catalog-service, namespace: libratrack, labels: { app: catalog-service } }
+spec:
+  selector: { app: catalog-service }
+  ports: [{ name: http, port: 4002, targetPort: 4002 }]
